@@ -43,3 +43,6 @@ lerna-debug.log*
 # temp
 /.temp
 /.tmp
+
+# Claude Code
+.claude/
