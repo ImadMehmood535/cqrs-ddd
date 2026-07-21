@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Book } from '../../../../../domain/aggregates/BookAggregate/Book';
+import { BookReadModel } from '../../../../../domain/aggregates/BookAggregate/IBookQueries';
 
 export class GetBooksResponseItem {
   @ApiProperty({ example: 1 })
@@ -13,10 +13,10 @@ export class GetBooksResponse {
   @ApiProperty({ type: [GetBooksResponseItem] })
   items!: GetBooksResponseItem[];
 
-  static fromDomain(books: Book[]): GetBooksResponse {
+  static from(books: BookReadModel[]): GetBooksResponse {
     const response = new GetBooksResponse();
     response.items = books.map((book) => ({
-      id: book.id as number,
+      id: book.id,
       title: book.title,
     }));
     return response;

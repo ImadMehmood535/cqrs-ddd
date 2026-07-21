@@ -1,23 +1,19 @@
 import { Module } from '@nestjs/common';
+import { CqrsModule } from '@nestjs/cqrs';
 import { BookPersistenceModule } from '../../../infrastructure/persistence/BookPersistenceModule';
-import { CreateBookService } from './features/createbook/CreateBookService';
-import { DeleteBookService } from './features/deletebook/DeleteBookService';
-import { GetBookService } from './features/getbook/GetBookService';
-import { GetBooksService } from './features/getbooks/GetBooksService';
+import { CreateBookCommandHandler } from './features/createbook/CreateBookCommandHandler';
+import { DeleteBookCommandHandler } from './features/deletebook/DeleteBookCommandHandler';
+import { GetBookQueryHandler } from './features/getbook/GetBookQueryHandler';
+import { GetBooksQueryHandler } from './features/getbooks/GetBooksQueryHandler';
 
 @Module({
-  imports: [BookPersistenceModule],
+  imports: [CqrsModule, BookPersistenceModule],
   providers: [
-    CreateBookService,
-    GetBooksService,
-    GetBookService,
-    DeleteBookService,
+    CreateBookCommandHandler,
+    DeleteBookCommandHandler,
+    GetBookQueryHandler,
+    GetBooksQueryHandler,
   ],
-  exports: [
-    CreateBookService,
-    GetBooksService,
-    GetBookService,
-    DeleteBookService,
-  ],
+  exports: [CqrsModule],
 })
 export class BookModule {}

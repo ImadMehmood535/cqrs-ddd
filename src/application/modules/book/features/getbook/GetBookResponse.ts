@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Book } from '../../../../../domain/aggregates/BookAggregate/Book';
+import { BookReadModel } from '../../../../../domain/aggregates/BookAggregate/IBookQueries';
 
 export class GetBookResponse {
   @ApiProperty({ example: 1 })
@@ -8,9 +8,9 @@ export class GetBookResponse {
   @ApiProperty({ example: 'Domain Driven Design' })
   title!: string;
 
-  static fromDomain(book: Book): GetBookResponse {
+  static from(book: BookReadModel): GetBookResponse {
     const response = new GetBookResponse();
-    response.id = book.id as number;
+    response.id = book.id;
     response.title = book.title;
     return response;
   }
