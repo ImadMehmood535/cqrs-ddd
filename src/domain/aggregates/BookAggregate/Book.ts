@@ -27,7 +27,11 @@ export class Book {
   }
 
   changeTitle(title: string): void {
-    const next = (title ?? '').trim();
+    if (typeof title !== 'string') {
+      throw new DomainError('Book title is required.');
+    }
+
+    const next = title.trim();
 
     if (next.length === 0) {
       throw new DomainError('Book title is required.');

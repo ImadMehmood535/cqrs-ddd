@@ -11,7 +11,7 @@ import { BookModel } from '../../domain/aggregates/BookAggregate/BookModel';
       useFactory: (config: ConfigService) => ({
         dialect: 'postgres' as const,
         host: config.get<string>('DB_HOST', 'localhost'),
-        port: Number(config.get<string>('DB_PORT', '5432')),
+        port: Number(config.get<string>('DB_PORT', '5433')),
         username: config.get<string>('DB_USER', 'postgres'),
         password: config.get<string>('DB_PASS', 'postgres'),
         database: config.get<string>('DB_NAME', 'library'),

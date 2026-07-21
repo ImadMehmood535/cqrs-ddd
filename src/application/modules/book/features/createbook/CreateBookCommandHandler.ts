@@ -1,21 +1,25 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject } from '@nestjs/common';
+import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Book } from '../../../../../domain/aggregates/BookAggregate/Book';
 import {
   BOOK_REPOSITORY,
   IBookRepository,
 } from '../../../../../domain/aggregates/BookAggregate/IBookRepository';
-import { CreateBookRequest } from './CreateBookRequest';
+import { CreateBookCommand } from './CreateBookCommand';
 import { CreateBookResponse } from './CreateBookResponse';
 
-@Injectable()
-export class CreateBookService {
+@CommandHandler(CreateBookCommand)
+export class CreateBookCommandHandler implements ICommandHandler<
+  CreateBookCommand,
+  CreateBookResponse
+> {
   constructor(
     @Inject(BOOK_REPOSITORY)
     private readonly bookRepository: IBookRepository,
   ) {}
 
-  async handle(request: CreateBookRequest): Promise<CreateBookResponse> {
-    const book = Book.create(request.title);
+  async execute(command: CreateBookCommand): Promise<CreateBookResponse> {
+    const book = Book.create(command.title);
     const saved = await this.bookRepository.save(book);
     return CreateBookResponse.fromDomain(saved);
   }
