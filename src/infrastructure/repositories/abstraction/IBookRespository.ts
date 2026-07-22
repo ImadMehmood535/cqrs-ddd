@@ -1,4 +1,4 @@
-import { Book } from './Book';
+import { Book } from "../../../domain/aggregates/BookAggregate/Book";
 
 export const BOOK_REPOSITORY = Symbol('BOOK_REPOSITORY');
 

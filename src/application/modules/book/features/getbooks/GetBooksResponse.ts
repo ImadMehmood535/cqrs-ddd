@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { BookReadModel } from '../../../../../domain/aggregates/BookAggregate/IBookQueries';
+import { BookReadModel } from '../../../../../infrastructure/queries/abstraction/IBookQueries';
 
 export class GetBooksResponseItem {
   @ApiProperty({ example: 1 })

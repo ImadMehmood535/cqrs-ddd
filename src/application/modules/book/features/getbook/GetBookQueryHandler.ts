@@ -3,7 +3,7 @@ import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import {
   BOOK_QUERIES,
   IBookQueries,
-} from '../../../../../domain/aggregates/BookAggregate/IBookQueries';
+} from '../../../../../infrastructure/queries/abstraction/IBookQueries';
 import { NotFoundError } from '../../../../../shared/errors/NotFoundError';
 import { GetBookQuery } from './GetBookQuery';
 import { GetBookResponse } from './GetBookResponse';

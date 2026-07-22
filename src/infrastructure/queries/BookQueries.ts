@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
-import { BookModel } from '../../../domain/aggregates/BookAggregate/BookModel';
+import { BookModel } from '../../domain/aggregates/BookAggregate/BookModel';
 import {
   BookReadModel,
   IBookQueries,
-} from '../../../domain/aggregates/BookAggregate/IBookQueries';
+} from '../../infrastructure/queries/abstraction/IBookQueries';
 
 @Injectable()
 export class BookQueries implements IBookQueries {

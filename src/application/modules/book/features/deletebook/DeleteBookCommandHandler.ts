@@ -3,7 +3,7 @@ import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import {
   BOOK_REPOSITORY,
   IBookRepository,
-} from '../../../../../domain/aggregates/BookAggregate/IBookRepository';
+} from '../../../../../infrastructure/repositories/abstraction/IBookRespository';
 import { NotFoundError } from '../../../../../shared/errors/NotFoundError';
 import { DeleteBookCommand } from './DeleteBookCommand';
 import { DeleteBookResponse } from './DeleteBookResponse';

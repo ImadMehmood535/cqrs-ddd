@@ -4,7 +4,7 @@ import { Book } from '../../../../../domain/aggregates/BookAggregate/Book';
 import {
   BOOK_REPOSITORY,
   IBookRepository,
-} from '../../../../../domain/aggregates/BookAggregate/IBookRepository';
+} from '../../../../../infrastructure/repositories/abstraction/IBookRespository';
 import { CreateBookCommand } from './CreateBookCommand';
 import { CreateBookResponse } from './CreateBookResponse';
 
