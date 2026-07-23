@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Book } from '../../../../../domain/aggregates/BookAggregate/Book';
+import { Book } from '@domain/aggregates/BookAggregate/Book';
 
 export class CreateBookResponse {
   @ApiProperty({ example: 1 })

@@ -3,15 +3,16 @@ import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import {
   BOOK_QUERIES,
   IBookQueries,
-} from '../../../../../infrastructure/queries/abstraction/IBookQueries';
-import { NotFoundError } from '../../../../../shared/errors/NotFoundError';
+} from '@infrastructure/queries/abstraction/IBookQueries';
+import { NotFoundError } from '@shared/errors/NotFoundError';
 import { GetBookQuery } from './GetBookQuery';
 import { GetBookResponse } from './GetBookResponse';
 
 @QueryHandler(GetBookQuery)
-export class GetBookQueryHandler
-  implements IQueryHandler<GetBookQuery, GetBookResponse>
-{
+export class GetBookQueryHandler implements IQueryHandler<
+  GetBookQuery,
+  GetBookResponse
+> {
   constructor(
     @Inject(BOOK_QUERIES)
     private readonly bookQueries: IBookQueries,

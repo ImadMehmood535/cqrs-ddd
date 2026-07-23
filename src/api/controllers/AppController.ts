@@ -1,6 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { AppService } from '../../application/modules/app/AppService';
+import { AppService } from '@application/modules/app/AppService';
 
 @ApiTags('app')
 @Controller()

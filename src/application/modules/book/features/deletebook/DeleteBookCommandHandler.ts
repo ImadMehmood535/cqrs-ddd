@@ -3,15 +3,16 @@ import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import {
   BOOK_REPOSITORY,
   IBookRepository,
-} from '../../../../../infrastructure/repositories/abstraction/IBookRespository';
-import { NotFoundError } from '../../../../../shared/errors/NotFoundError';
+} from '@infrastructure/repositories/abstraction/IBookRespository';
+import { NotFoundError } from '@shared/errors/NotFoundError';
 import { DeleteBookCommand } from './DeleteBookCommand';
 import { DeleteBookResponse } from './DeleteBookResponse';
 
 @CommandHandler(DeleteBookCommand)
-export class DeleteBookCommandHandler
-  implements ICommandHandler<DeleteBookCommand, DeleteBookResponse>
-{
+export class DeleteBookCommandHandler implements ICommandHandler<
+  DeleteBookCommand,
+  DeleteBookResponse
+> {
   constructor(
     @Inject(BOOK_REPOSITORY)
     private readonly bookRepository: IBookRepository,

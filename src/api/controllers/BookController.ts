@@ -9,15 +9,15 @@ import {
 } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { CreateBookCommand } from '../../application/modules/book/features/createbook/CreateBookCommand';
-import { CreateBookRequest } from '../../application/modules/book/features/createbook/CreateBookRequest';
-import { CreateBookResponse } from '../../application/modules/book/features/createbook/CreateBookResponse';
-import { DeleteBookCommand } from '../../application/modules/book/features/deletebook/DeleteBookCommand';
-import { DeleteBookResponse } from '../../application/modules/book/features/deletebook/DeleteBookResponse';
-import { GetBookQuery } from '../../application/modules/book/features/getbook/GetBookQuery';
-import { GetBookResponse } from '../../application/modules/book/features/getbook/GetBookResponse';
-import { GetBooksQuery } from '../../application/modules/book/features/getbooks/GetBooksQuery';
-import { GetBooksResponse } from '../../application/modules/book/features/getbooks/GetBooksResponse';
+import { CreateBookCommand } from '@application/modules/book/features/createbook/CreateBookCommand';
+import { CreateBookRequest } from '@application/modules/book/features/createbook/CreateBookRequest';
+import { CreateBookResponse } from '@application/modules/book/features/createbook/CreateBookResponse';
+import { DeleteBookCommand } from '@application/modules/book/features/deletebook/DeleteBookCommand';
+import { DeleteBookResponse } from '@application/modules/book/features/deletebook/DeleteBookResponse';
+import { GetBookQuery } from '@application/modules/book/features/getbook/GetBookQuery';
+import { GetBookResponse } from '@application/modules/book/features/getbook/GetBookResponse';
+import { GetBooksQuery } from '@application/modules/book/features/getbooks/GetBooksQuery';
+import { GetBooksResponse } from '@application/modules/book/features/getbooks/GetBooksResponse';
 
 @ApiTags('book')
 @Controller('book')

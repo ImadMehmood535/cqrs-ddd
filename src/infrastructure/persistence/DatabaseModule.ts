@@ -1,7 +1,9 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { SequelizeModule } from '@nestjs/sequelize';
-import { BookModel } from '../../domain/aggregates/BookAggregate/BookModel';
+import { BookModel } from '@domain/aggregates/BookAggregate/BookModel';
+import { CityModel } from '@domain/aggregates/CountryAggregate/CityModel';
+import { CountryModel } from '@domain/aggregates/CountryAggregate/CountryModel';
 
 @Module({
   imports: [
@@ -15,7 +17,7 @@ import { BookModel } from '../../domain/aggregates/BookAggregate/BookModel';
         username: config.get<string>('DB_USER', 'postgres'),
         password: config.get<string>('DB_PASS', 'postgres'),
         database: config.get<string>('DB_NAME', 'library'),
-        models: [BookModel],
+        models: [BookModel, CountryModel, CityModel],
         autoLoadModels: true,
         synchronize: true,
         logging: false,
