@@ -9,6 +9,18 @@ export const EVENT_PERIODS = ['all', 'today', 'week', 'month', 'year'] as const;
 
 export type EventPeriod = (typeof EVENT_PERIODS)[number];
 
+/**
+ * A period window in two forms: `sql` (UTC bounds) narrows the `DATE(event_date)`
+ * query, `dubai` (Dubai bounds) re-checks each fetched row. They differ because
+ * `00:00` Dubai is the previous day in UTC, so the UTC query deliberately casts
+ * a wider net that the Dubai bounds then tighten — exactly as the feeds service
+ * did.
+ */
+export interface PeriodRange {
+  sql: EventDateRange;
+  dubai: EventDateRange;
+}
+
 /** Anything unrecognised, blank or the literal string "null" means "all". */
 export const normalizePeriod = (period: string | undefined): EventPeriod => {
   const normalized = period ? String(period).toLowerCase().trim() : 'all';
@@ -20,11 +32,15 @@ export const normalizePeriod = (period: string | undefined): EventPeriod => {
     : 'all';
 };
 
-// The bounds are rendered in UTC. The same two values are then reused to
-// re-check each event's Dubai date, matching how the feeds service behaves.
-const toRange = (from: DubaiMoment, to: DubaiMoment): EventDateRange => ({
-  from: from.utc().format(DATE_ONLY_FORMAT),
-  to: to.utc().format(DATE_ONLY_FORMAT),
+const toRange = (from: DubaiMoment, to: DubaiMoment): PeriodRange => ({
+  sql: {
+    from: from.utc().format(DATE_ONLY_FORMAT),
+    to: to.utc().format(DATE_ONLY_FORMAT),
+  },
+  dubai: {
+    from: from.format(DATE_ONLY_FORMAT),
+    to: to.format(DATE_ONLY_FORMAT),
+  },
 });
 
 /**
@@ -39,7 +55,7 @@ const toRange = (from: DubaiMoment, to: DubaiMoment): EventDateRange => ({
 export const calculateDateRange = (
   period: EventPeriod,
   date?: string,
-): EventDateRange | null => {
+): PeriodRange | null => {
   if (period === 'all') return null;
 
   const reference = referenceDateInDubai(date);

@@ -17,10 +17,10 @@ const OVERSIZED_FILE_MESSAGE =
   'File size too large. Maximum size allowed is 250MB.';
 const UNSUPPORTED_FILE_MESSAGE = 'Unsupported file format';
 
-/** How an exception is rendered: the HTTP status, and the envelope it carries. */
+/** How an exception is rendered: the HTTP status, and the body it carries. */
 interface Rendered {
   httpStatus: number;
-  body: ApiResponse<null>;
+  body: object;
 }
 
 /**
@@ -63,12 +63,19 @@ export class ApiExceptionFilter implements ExceptionFilter {
       return this.rejectedUpload(OVERSIZED_FILE_MESSAGE);
     }
 
-    // Any other framework exception (e.g. request validation) keeps its status.
+    // Any other framework exception keeps its status. When it already carries a
+    // structured body (the AuthGuard's exact legacy envelope, or a framework
+    // default such as request-validation errors) that body is emitted verbatim;
+    // a bare string message is wrapped in the standard envelope.
     if (exception instanceof HttpException) {
       const status = exception.getStatus();
+      const response = exception.getResponse();
       return {
         httpStatus: status,
-        body: new ApiResponse(status, null, exception.message),
+        body:
+          typeof response === 'object'
+            ? response
+            : new ApiResponse(status, null, exception.message),
       };
     }
 

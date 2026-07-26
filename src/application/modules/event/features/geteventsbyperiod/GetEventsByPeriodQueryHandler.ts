@@ -58,13 +58,17 @@ export class GetEventsByPeriodQueryHandler implements IQueryHandler<
     const range = calculateDateRange(period, query.date);
 
     // Two reads: the requested window, and everything still to come. The
-    // highlights list deliberately ignores the period.
+    // highlights list deliberately ignores the period. The query is narrowed by
+    // the UTC bounds; the fetched rows are then re-checked against the Dubai
+    // bounds below.
     const [windowed, live] = await Promise.all([
-      this.eventQueries.listPublished(range ?? undefined),
+      this.eventQueries.listPublished(range?.sql),
       this.eventQueries.listPublished(),
     ]);
 
-    const eventsByPeriod = this.groupByDate(this.withinRange(windowed, range));
+    const eventsByPeriod = this.groupByDate(
+      this.withinRange(windowed, range?.dubai ?? null),
+    );
     const eventsHighlights = this.toHighlights(live);
 
     await this.attachProjectDetails(

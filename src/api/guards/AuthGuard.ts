@@ -1,10 +1,10 @@
 import {
   CanActivate,
   ExecutionContext,
+  HttpException,
+  HttpStatus,
   Inject,
   Injectable,
-  InternalServerErrorException,
-  UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Request } from 'express';
@@ -14,6 +14,7 @@ import {
   USER_DIRECTORY,
   UserDirectoryError,
 } from '../../infrastructure/http/abstraction/IUserDirectory';
+import { ApiResponse } from '../../shared/http/ApiResponse';
 
 interface AccessTokenPayload {
   userId: number;
@@ -28,8 +29,12 @@ export interface AuthenticatedRequest extends Request {
 /**
  * Bearer-token guard, a port of the feeds service's `protect` middleware: it
  * verifies the access token, confirms the user still exists via the users
- * service, and hangs the resolved id and profile off the request. Status codes
- * and messages are preserved so the frontend's refresh flow keeps working.
+ * service, and hangs the resolved id and profile off the request.
+ *
+ * The rejection bodies are reproduced exactly, quirks included: the missing/
+ * malformed-header case carries `data: null`, the empty-token case is a bare
+ * `{ message }` with no envelope, and every remaining case carries `data: []` —
+ * so the frontend's refresh flow sees byte-for-byte what it saw before.
  */
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -48,9 +53,15 @@ export class AuthGuard implements CanActivate {
       request.userData = await this.userDirectory.findByUserId(userId);
     } catch (error) {
       if (error instanceof UserDirectoryError && error.status === 401) {
-        throw new UnauthorizedException('Access token expired or invalid');
+        throw this.envelope(
+          HttpStatus.UNAUTHORIZED,
+          'Access token expired or invalid',
+        );
       }
-      throw new InternalServerErrorException('Failed to fetch user data');
+      throw this.envelope(
+        HttpStatus.INTERNAL_SERVER_ERROR,
+        'Failed to fetch user data',
+      );
     }
 
     request.user = userId;
@@ -61,12 +72,24 @@ export class AuthGuard implements CanActivate {
     const authHeader = request.headers.authorization;
 
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      throw new UnauthorizedException('Access token missing or invalid.');
+      // Legacy returns data: null for this branch specifically.
+      throw new HttpException(
+        new ApiResponse(
+          HttpStatus.UNAUTHORIZED,
+          null,
+          'Access token missing or invalid.',
+        ),
+        HttpStatus.UNAUTHORIZED,
+      );
     }
 
     const token = authHeader.split(' ')[1];
     if (!token) {
-      throw new UnauthorizedException('Not authorized, access token missing');
+      // Legacy returns a bare object with no envelope for this branch.
+      throw new HttpException(
+        { message: 'Not authorized, access token missing' },
+        HttpStatus.UNAUTHORIZED,
+      );
     }
 
     return token;
@@ -82,11 +105,20 @@ export class AuthGuard implements CanActivate {
       return payload.userId;
     } catch (error) {
       if (error instanceof TokenExpiredError) {
-        throw new UnauthorizedException(
+        throw this.envelope(
+          HttpStatus.UNAUTHORIZED,
           'Access token expired, please refresh token',
         );
       }
-      throw new UnauthorizedException('Not authorized, token invalid');
+      throw this.envelope(
+        HttpStatus.UNAUTHORIZED,
+        'Not authorized, token invalid',
+      );
     }
+  }
+
+  /** The legacy `data: []` envelope used by every branch except the two above. */
+  private envelope(status: number, message: string): HttpException {
+    return new HttpException(new ApiResponse(status, [], message), status);
   }
 }
