@@ -16,6 +16,8 @@ describe('AppController (e2e)', () => {
     await app.init();
   });
 
+  // The test bootstrap does not apply the `api/feeds` global prefix that main.ts
+  // sets, so the health route stays at `/` here.
   it('/ (GET)', () => {
     return request(app.getHttpServer())
       .get('/')

@@ -1,7 +1,10 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { SequelizeModule } from '@nestjs/sequelize';
-import { AmenityModel } from '../../domain/aggregates/AmenityAggregate/AmenityModel';
+import { AssetImageModel } from '../../domain/aggregates/AssetAggregate/AssetImageModel';
+import { EventModel } from '../../domain/aggregates/EventAggregate/EventModel';
+import { EventFormModel } from '../../domain/aggregates/EventFormAggregate/EventFormModel';
+import { FolderModel } from '../../domain/aggregates/FolderAggregate/FolderModel';
 
 @Module({
   imports: [
@@ -15,7 +18,7 @@ import { AmenityModel } from '../../domain/aggregates/AmenityAggregate/AmenityMo
         username: config.get<string>('DB_USER', 'postgres'),
         password: config.get<string>('DB_PASS', 'postgres'),
         database: config.get<string>('DB_NAME', 'library'),
-        models: [AmenityModel],
+        models: [EventModel, EventFormModel, AssetImageModel, FolderModel],
         autoLoadModels: true,
         synchronize: true,
         logging: false,
