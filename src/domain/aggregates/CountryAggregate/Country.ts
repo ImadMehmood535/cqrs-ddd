@@ -102,22 +102,33 @@ export class Country {
     this._cities.splice(index, 1);
   }
 
-  renameCity(cityId: number, name: string): void {
+  renameCity(cityId: number, name: string): CityEntity {
+    const city = this.requireCity(cityId);
+    const candidate = (name ?? '').trim();
+
+    // Check uniqueness before mutating — no rollback needed.
+    if (this.hasCityNamed(candidate, cityId)) {
+      throw new DomainError(`Country already has a city named "${candidate}".`);
+    }
+
+    city.rename(name);
+    return city;
+  }
+
+  changeCityImageUrl(cityId: number, imageUrl: string): CityEntity {
+    const city = this.requireCity(cityId);
+    city.changeImageUrl(imageUrl);
+    return city;
+  }
+
+  private requireCity(cityId: number): CityEntity {
     const city = this._cities.find((candidate) => candidate.id === cityId);
 
     if (!city) {
       throw new NotFoundError(`City ${cityId} was not found in this country.`);
     }
 
-    const previous = city.name;
-    city.rename(name);
-
-    if (previous !== city.name && this.hasCityNamed(city.name, cityId)) {
-      city.rename(previous);
-      throw new DomainError(
-        `Country already has a city named "${name.trim()}".`,
-      );
-    }
+    return city;
   }
 
   private hasCityNamed(name: string, exceptCityId?: number): boolean {

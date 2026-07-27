@@ -4,6 +4,8 @@ import { SequelizeModule } from '@nestjs/sequelize';
 import { BookModel } from '@domain/aggregates/BookAggregate/BookModel';
 import { CityModel } from '@domain/aggregates/CountryAggregate/CityModel';
 import { CountryModel } from '@domain/aggregates/CountryAggregate/CountryModel';
+import { DeveloperModel } from '@domain/aggregates/DeveloperAggregate/DeveloperModel';
+import { ProjectModel } from '@domain/aggregates/ProjectAggregate/ProjectModel';
 
 @Module({
   imports: [
@@ -17,7 +19,13 @@ import { CountryModel } from '@domain/aggregates/CountryAggregate/CountryModel';
         username: config.get<string>('DB_USER', 'postgres'),
         password: config.get<string>('DB_PASS', 'postgres'),
         database: config.get<string>('DB_NAME', 'library'),
-        models: [BookModel, CountryModel, CityModel],
+        models: [
+          BookModel,
+          CountryModel,
+          CityModel,
+          DeveloperModel,
+          ProjectModel,
+        ],
         autoLoadModels: true,
         synchronize: true,
         logging: false,

@@ -6,6 +6,7 @@ import {
   Param,
   ParseIntPipe,
   Post,
+  Put,
 } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
@@ -25,6 +26,12 @@ import { GetCountryQuery } from '@application/modules/country/features/getcountr
 import { GetCountryResponse } from '@application/modules/country/features/getcountry/GetCountryResponse';
 import { RemoveCityCommand } from '@application/modules/country/features/removecity/RemoveCityCommand';
 import { RemoveCityResponse } from '@application/modules/country/features/removecity/RemoveCityResponse';
+import { UpdateCityCommand } from '@application/modules/country/features/updatecity/UpdateCityCommand';
+import { UpdateCityRequest } from '@application/modules/country/features/updatecity/UpdateCityRequest';
+import { UpdateCityResponse } from '@application/modules/country/features/updatecity/UpdateCityResponse';
+import { UpdateCountryCommand } from '@application/modules/country/features/updatecountry/UpdateCountryCommand';
+import { UpdateCountryRequest } from '@application/modules/country/features/updatecountry/UpdateCountryRequest';
+import { UpdateCountryResponse } from '@application/modules/country/features/updatecountry/UpdateCountryResponse';
 
 @ApiTags('country')
 @Controller('country')
@@ -79,6 +86,24 @@ export class CountryController {
     );
   }
 
+  @Put(':id')
+  @ApiOperation({ summary: 'Update a country' })
+  @ApiResponse({ status: 200, type: UpdateCountryResponse })
+  @ApiResponse({ status: 400, description: 'Name or image url is invalid' })
+  @ApiResponse({ status: 404, description: 'Country was not found' })
+  @ApiResponse({
+    status: 409,
+    description: 'Another country with this name already exists',
+  })
+  updateCountry(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() request: UpdateCountryRequest,
+  ): Promise<UpdateCountryResponse> {
+    return this.commandBus.execute<UpdateCountryCommand, UpdateCountryResponse>(
+      new UpdateCountryCommand(id, request.name, request.imageUrl),
+    );
+  }
+
   @Delete(':id')
   @ApiOperation({ summary: 'Delete a country and its cities' })
   @ApiResponse({ status: 200, type: DeleteCountryResponse })
@@ -105,6 +130,24 @@ export class CountryController {
   ): Promise<AddCityResponse> {
     return this.commandBus.execute<AddCityCommand, AddCityResponse>(
       new AddCityCommand(id, request.name, request.imageUrl),
+    );
+  }
+
+  @Put(':id/city/:cityId')
+  @ApiOperation({ summary: 'Update a city of a country' })
+  @ApiResponse({ status: 200, type: UpdateCityResponse })
+  @ApiResponse({
+    status: 400,
+    description: 'City name is duplicate or invalid',
+  })
+  @ApiResponse({ status: 404, description: 'Country or city was not found' })
+  updateCity(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('cityId', ParseIntPipe) cityId: number,
+    @Body() request: UpdateCityRequest,
+  ): Promise<UpdateCityResponse> {
+    return this.commandBus.execute<UpdateCityCommand, UpdateCityResponse>(
+      new UpdateCityCommand(id, cityId, request.name, request.imageUrl),
     );
   }
 

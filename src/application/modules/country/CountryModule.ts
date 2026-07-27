@@ -8,13 +8,17 @@ import { GetCitiesQueryHandler } from './features/getcities/GetCitiesQueryHandle
 import { GetCountriesQueryHandler } from './features/getcountries/GetCountriesQueryHandler';
 import { GetCountryQueryHandler } from './features/getcountry/GetCountryQueryHandler';
 import { RemoveCityCommandHandler } from './features/removecity/RemoveCityCommandHandler';
+import { UpdateCityCommandHandler } from './features/updatecity/UpdateCityCommandHandler';
+import { UpdateCountryCommandHandler } from './features/updatecountry/UpdateCountryCommandHandler';
 
 @Module({
   imports: [CqrsModule, CountryPersistenceModule],
   providers: [
     CreateCountryCommandHandler,
+    UpdateCountryCommandHandler,
     DeleteCountryCommandHandler,
     AddCityCommandHandler,
+    UpdateCityCommandHandler,
     RemoveCityCommandHandler,
     GetCountryQueryHandler,
     GetCountriesQueryHandler,

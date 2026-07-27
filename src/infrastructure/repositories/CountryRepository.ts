@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
-import { col, fn, where } from 'sequelize';
+import { col, fn, Op, where } from 'sequelize';
 import { CityEntity } from '@domain/aggregates/CountryAggregate/CityEntity';
 import { CityModel } from '@domain/aggregates/CountryAggregate/CityModel';
 import { Country } from '@domain/aggregates/CountryAggregate/Country';
@@ -38,30 +38,42 @@ export class CountryRepository implements ICountryRepository {
     return rows.map((row) => this.toDomain(row));
   }
 
-  async existsByName(name: string): Promise<boolean> {
+  async existsByName(name: string, exceptId?: number): Promise<boolean> {
+    const nameMatch = where(
+      fn('lower', col('name')),
+      name.trim().toLowerCase(),
+    );
+
     const count = await this.countryModel.count({
-      where: where(fn('lower', col('name')), name.trim().toLowerCase()),
+      where:
+        exceptId === undefined
+          ? nameMatch
+          : { [Op.and]: [nameMatch, { id: { [Op.ne]: exceptId } }] },
     });
 
     return count > 0;
   }
 
+  // save is only for creating a new country.
   async save(country: Country): Promise<Country> {
-    if (country.id === null) {
-      const created = await this.countryModel.create({
-        name: country.name,
-        imageUrl: country.imageUrl,
-      });
+    const created = await this.countryModel.create({
+      name: country.name,
+      imageUrl: country.imageUrl,
+    });
 
-      return Country.rehydrate(
-        created.id as number,
-        created.name,
-        created.imageUrl,
-        [],
-      );
-    }
+    return Country.rehydrate(
+      created.id as number,
+      created.name,
+      created.imageUrl,
+      [],
+    );
+  }
 
-    return country;
+  async updateCountry(country: Country): Promise<void> {
+    await this.countryModel.update(
+      { name: country.name, imageUrl: country.imageUrl },
+      { where: { id: country.id as number } },
+    );
   }
 
   async delete(id: number): Promise<boolean> {
@@ -81,6 +93,13 @@ export class CountryRepository implements ICountryRepository {
       created.name,
       created.imageUrl,
       created.countryId,
+    );
+  }
+
+  async updateCity(city: CityEntity): Promise<void> {
+    await this.cityModel.update(
+      { name: city.name, imageUrl: city.imageUrl },
+      { where: { id: city.id as number, countryId: city.countryId } },
     );
   }
 
